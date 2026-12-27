@@ -2,9 +2,9 @@
 
 ## Current Status
 
-**Phase 3 (V1 Interactive UI) — Complete (`v1.0.0`).**
+**Phase 3 (V1 Interactive UI) — Complete (`v1.0.1`).**
 
-All V1 constant-feed terminal-model features (pure TypeScript engine + responsive React/Chart.js UI + unit tests + GitHub Pages deployment) are implemented and verified.
+All V1 constant-feed terminal-model features (pure TypeScript engine + responsive React/Chart.js UI + multi-chain sequence strips + unit tests + GitHub Pages deployment) are implemented and verified.
 
 ## Completed Setup
 

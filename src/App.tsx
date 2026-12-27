@@ -57,10 +57,11 @@ export function App() {
     <div className="app-shell">
       <header className="app-header">
         <div>
-          <h1 className="app-title">Copolymer Sequence Explorer</h1>
+          <h1 className="app-title">Copolymer Sequence Visualizer</h1>
           <p className="app-subtitle">
             Constant-Feed Terminal Model (Mayo–Lewis &amp; First-Order Markov)
           </p>
+          <p className="app-byline">Shantanu P. Nikam, PhD.</p>
         </div>
         <div className="header-actions">
           <button
@@ -152,6 +153,11 @@ export function App() {
           )}
         </main>
       </div>
+
+      <footer className="app-footer">
+        <span>Copolymer Sequence Visualizer — Constant-Feed Terminal Model</span>
+        <span>Shantanu P. Nikam, PhD.</span>
+      </footer>
     </div>
   );
 }
