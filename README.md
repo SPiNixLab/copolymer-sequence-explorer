@@ -1,4 +1,6 @@
-# Copolymer Sequence Explorer
+# Copolymer Sequence Visualizer
+
+**Author:** Shantanu P. Nikam, PhD.
 
 Interactive scientific visualizer for **constant-feed binary radical copolymerization** under the terminal model (Mayo–Lewis instantaneous composition & first-order Markov chain statistics).
 
