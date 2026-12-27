@@ -1,42 +1,24 @@
 # Copolymer Sequence Explorer
 
-Interactive binary copolymerization sequence-distribution visualizer built with React, TypeScript, and Vite.
+Interactive scientific visualizer for **constant-feed binary radical copolymerization** under the terminal model (Mayo–Lewis instantaneous composition & first-order Markov chain statistics).
 
-- **V1 (planned):** Constant-feed terminal model (Mayo–Lewis composition, first-order Markov transition matrix, reproducible stochastic chain generation, sequence/run-length statistics, and deterministic CSV export).
-- **V2 (roadmap):** Batch and semi-batch composition drift (Skeist / Meyer–Lowry ODE integration with programmable feed additions).
+## Features (V1)
 
-## Live Demo
+- **Parameter Controls & Presets:** Synchronized sliders and numeric inputs for reactivity ratios ($r_1, r_2$), feed mole fraction ($f_1$), chain length ($\text{DP}$), number of chains, and reproducible Mulberry32 PRNG seed, with classic presets (*Styrene / MMA*, *Ideal Random*, *Alternating*, *Blocky*).
+- **Sequence Strip Visualizer:** Colorblind-safe A/B sequence blocks ($\text{DP} \le 180$) and run-batched high-DPI Canvas ($\text{DP} > 180$) with hover inspection (position, monomer, local triad, run span).
+- **Interactive Charts (Chart.js):**
+  1. Mayo–Lewis $F_1$ vs. $f_1$ curve with $F_1 = f_1$ diagonal, azeotrope marker, theoretical operating point, and simulated mean ring.
+  2. Chain composition distribution histogram with theoretical and simulated $F_1$ reference lines.
+  3. Sequence run-length distribution comparing empirical bars vs. analytical geometric Markov curve ($A$ / $B$ switcher).
+- **Microstructure Comparison Table:** Analytical vs. simulated ($\Delta = \text{Sim} - \text{Theo}$) for $F_1, F_2$, $\bar{n}_i$, $\bar{n}_{i,w}$, Harwood run number $R$, transition probabilities, diads, and centered triads.
+- **Reproducible CSV Export:** Deterministic LF-delimited CSV with full parameter and seed provenance.
 
-> Placeholder — will be published automatically by GitHub Actions once GitHub Pages is enabled in repository settings (`Source: GitHub Actions`):
->
-> `https://spinixlab.github.io/copolymer-sequence-explorer/`
-
-## Local Development
-
-Prerequisites: Node.js 22+ and npm.
+## Commands
 
 ```bash
-npm install
+npm ci
 npm run dev
+npm run typecheck
+npm test
+npm run build
 ```
-
-### Scripts
-
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the Vite dev server |
-| `npm run typecheck` | Run TypeScript type checking (`tsc -b --noEmit`) |
-| `npm test` | Run Vitest unit tests once |
-| `npm run test:watch` | Run Vitest in watch mode |
-| `npm run build` | Typecheck project references and build `dist/` |
-| `npm run preview` | Preview the production `dist/` bundle locally |
-
-## Project Documentation
-
-- [`AGENTS.md`](./AGENTS.md) — Rules and workflow conventions for AI coding agents
-- [`ARCHITECTURE.md`](./ARCHITECTURE.md) — Module layout, equations, assumptions, limitations, and test tolerances
-- [`HANDOFF.md`](./HANDOFF.md) — Current phase status, completed work, and roadmap
-
-## License
-
-MIT — see [`LICENSE`](./LICENSE).
