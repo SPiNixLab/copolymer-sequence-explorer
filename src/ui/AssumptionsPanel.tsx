@@ -4,7 +4,8 @@ export function AssumptionsPanel() {
   const [open, setOpen] = useState(false);
 
   return (
-    <section className="card" aria-label="Model assumptions and limitations">
+    <>
+      <section className="card" aria-label="Model assumptions and limitations">
       <button
         id="btn-assumptions-toggle"
         type="button"
@@ -95,6 +96,11 @@ export function AssumptionsPanel() {
           </div>
         </div>
       )}
-    </section>
+      </section>
+
+      <aside className="disclaimer-box" role="note" aria-label="Public data disclaimer">
+        No proprietary data was used in generating this visualizer. All data and equations used here are public information.
+      </aside>
+    </>
   );
 }
