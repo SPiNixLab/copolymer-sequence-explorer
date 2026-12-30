@@ -18,7 +18,7 @@ import {
   sampleMayoLewisCurve,
   type SimulationResult,
 } from '../engine';
-import { computeChainCompositionHistogram } from './utils';
+import { computeChainCompositionHistogram, exportChartPng } from './utils';
 
 Chart.register(
   BarController,
@@ -82,6 +82,35 @@ function getThemeColors(theme: 'light' | 'dark'): ThemeColors {
 interface ChartsProps {
   result: SimulationResult;
   theme: 'light' | 'dark';
+  nameA: string;
+  nameB: string;
+}
+
+function PngDownloadButton({
+  id,
+  label,
+  onClick,
+}: {
+  id: string;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      id={id}
+      type="button"
+      className="btn btn-png"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="7 10 12 15 17 10" />
+        <line x1="12" y1="15" x2="12" y2="3" />
+      </svg>
+    </button>
+  );
 }
 
 function MayoLewisChart({ result, theme }: ChartsProps) {
@@ -240,6 +269,20 @@ function MayoLewisChart({ result, theme }: ChartsProps) {
                 : 'No interior azeotrope'}
           </p>
         </div>
+        <PngDownloadButton
+          id="btn-png-mayo-lewis"
+          label="Download Mayo–Lewis plot as PNG"
+          onClick={() => {
+            if (canvasRef.current) {
+              exportChartPng(canvasRef.current, {
+                title: 'Mayo–Lewis Composition',
+                params: result.params,
+                theme,
+                filename: `mayo-lewis-seed-${result.params.seed}.png`,
+              });
+            }
+          }}
+        />
       </div>
       <div className="card-body">
         <div className="chart-canvas-wrap">
@@ -375,6 +418,20 @@ function CompositionHistogramChart({ result, theme }: ChartsProps) {
             Theo {result.analytical.F1.toFixed(3)} · Sim {result.empirical.F1.toFixed(3)}
           </p>
         </div>
+        <PngDownloadButton
+          id="btn-png-composition"
+          label="Download chain composition histogram as PNG"
+          onClick={() => {
+            if (canvasRef.current) {
+              exportChartPng(canvasRef.current, {
+                title: 'Chain Composition Histogram',
+                params: result.params,
+                theme,
+                filename: `composition-histogram-seed-${result.params.seed}.png`,
+              });
+            }
+          }}
+        />
       </div>
       <div className="card-body">
         <div className="chart-canvas-wrap">
@@ -385,7 +442,7 @@ function CompositionHistogramChart({ result, theme }: ChartsProps) {
   );
 }
 
-function RunLengthChart({ result, theme }: ChartsProps) {
+function RunLengthChart({ result, theme, nameA, nameB }: ChartsProps) {
   const [monomer, setMonomer] = useState<'A' | 'B'>('A');
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const chartRef = useRef<Chart<'bar' | 'line'> | null>(null);
@@ -544,23 +601,39 @@ function RunLengthChart({ result, theme }: ChartsProps) {
                 : `Empirical bars vs. geometric Markov theory`}
           </p>
         </div>
-        <div className="segmented" role="group" aria-label="Select monomer for run-length chart">
-          <button
-            id="btn-runlen-a"
-            type="button"
-            className={`segmented-btn${monomer === 'A' ? ' is-active' : ''}`}
-            onClick={() => setMonomer('A')}
-          >
-            A runs
-          </button>
-          <button
-            id="btn-runlen-b"
-            type="button"
-            className={`segmented-btn${monomer === 'B' ? ' is-active' : ''}`}
-            onClick={() => setMonomer('B')}
-          >
-            B runs
-          </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <div className="segmented" role="group" aria-label="Select monomer for run-length chart">
+            <button
+              id="btn-runlen-a"
+              type="button"
+              className={`segmented-btn${monomer === 'A' ? ' is-active' : ''}`}
+              onClick={() => setMonomer('A')}
+            >
+              {nameA === 'A' ? 'A runs' : `${nameA} (A)`}
+            </button>
+            <button
+              id="btn-runlen-b"
+              type="button"
+              className={`segmented-btn${monomer === 'B' ? ' is-active' : ''}`}
+              onClick={() => setMonomer('B')}
+            >
+              {nameB === 'B' ? 'B runs' : `${nameB} (B)`}
+            </button>
+          </div>
+          <PngDownloadButton
+            id="btn-png-run-length"
+            label="Download run-length distribution as PNG"
+            onClick={() => {
+              if (canvasRef.current) {
+                exportChartPng(canvasRef.current, {
+                  title: `Run-Length Distribution (${monomer === 'A' ? nameA : nameB})`,
+                  params: result.params,
+                  theme,
+                  filename: `run-length-${monomer}-seed-${result.params.seed}.png`,
+                });
+              }
+            }}
+          />
         </div>
       </div>
       <div className="card-body">
@@ -572,12 +645,12 @@ function RunLengthChart({ result, theme }: ChartsProps) {
   );
 }
 
-export function Charts({ result, theme }: ChartsProps) {
+export function Charts({ result, theme, nameA, nameB }: ChartsProps) {
   return (
     <section className="charts-grid" aria-label="Simulation plots">
-      <MayoLewisChart result={result} theme={theme} />
-      <CompositionHistogramChart result={result} theme={theme} />
-      <RunLengthChart result={result} theme={theme} />
+      <MayoLewisChart result={result} theme={theme} nameA={nameA} nameB={nameB} />
+      <CompositionHistogramChart result={result} theme={theme} nameA={nameA} nameB={nameB} />
+      <RunLengthChart result={result} theme={theme} nameA={nameA} nameB={nameB} />
     </section>
   );
 }

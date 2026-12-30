@@ -1,13 +1,18 @@
+import type { ReactNode } from 'react';
 import type { AnalyticalStatistics, EmpiricalStatistics } from '../engine';
+import { InfoTooltip } from './InfoTooltip';
 import { formatDelta, formatMetric } from './utils';
 
 interface ComparisonTableProps {
   analytical: AnalyticalStatistics;
   empirical: EmpiricalStatistics;
+  nameA: string;
+  nameB: string;
 }
 
 interface MetricRow {
-  label: string;
+  label: ReactNode;
+  key: string;
   theo: number | null;
   sim: number | null;
   digits?: number;
@@ -20,7 +25,7 @@ function MetricTableCard({
 }: {
   title: string;
   subtitle: string;
-  groups: Array<{ heading: string; rows: MetricRow[] }>;
+  groups: Array<{ heading: ReactNode; key: string; rows: MetricRow[] }>;
 }) {
   return (
     <div className="card">
@@ -42,7 +47,7 @@ function MetricTableCard({
           </thead>
           <tbody>
             {groups.map((group) => (
-              <FragmentRows key={group.heading} group={group} />
+              <FragmentRows key={group.key} group={group} />
             ))}
           </tbody>
         </table>
@@ -54,7 +59,7 @@ function MetricTableCard({
 function FragmentRows({
   group,
 }: {
-  group: { heading: string; rows: MetricRow[] };
+  group: { heading: ReactNode; key: string; rows: MetricRow[] };
 }) {
   return (
     <>
@@ -64,7 +69,7 @@ function FragmentRows({
       {group.rows.map((row) => {
         const d = row.digits ?? 4;
         return (
-          <tr key={`${group.heading}-${row.label}`}>
+          <tr key={`${group.key}-${row.key}`}>
             <td>{row.label}</td>
             <td className="num">{formatMetric(row.theo, d)}</td>
             <td className="num">{formatMetric(row.sim, d)}</td>
@@ -79,38 +84,56 @@ function FragmentRows({
 export function ComparisonTable({
   analytical,
   empirical,
+  nameA,
+  nameB,
 }: ComparisonTableProps) {
   const macroGroups = [
     {
+      key: 'composition',
       heading: 'Composition',
       rows: [
-        { label: 'F₁ (mol frac A)', theo: analytical.F1, sim: empirical.F1 },
-        { label: 'F₂ (mol frac B)', theo: analytical.F2, sim: empirical.F2 },
+        {
+          key: 'F1',
+          label: `F₁ (mol frac ${nameA})`,
+          theo: analytical.F1,
+          sim: empirical.F1,
+        },
+        {
+          key: 'F2',
+          label: `F₂ (mol frac ${nameB})`,
+          theo: analytical.F2,
+          sim: empirical.F2,
+        },
       ],
     },
     {
+      key: 'runs',
       heading: 'Mean Sequence Run Lengths',
       rows: [
         {
-          label: 'n̄₁ (A number-avg)',
+          key: 'n1',
+          label: `n̄₁ (${nameA} number-avg)`,
           theo: analytical.runLengths.numberAverageA,
           sim: empirical.runLengths.numberAverageA,
           digits: 3,
         },
         {
-          label: 'n₁,w (A weight-avg)',
+          key: 'n1w',
+          label: `n₁,w (${nameA} weight-avg)`,
           theo: analytical.runLengths.weightAverageA,
           sim: empirical.runLengths.weightAverageA,
           digits: 3,
         },
         {
-          label: 'n̄₂ (B number-avg)',
+          key: 'n2',
+          label: `n̄₂ (${nameB} number-avg)`,
           theo: analytical.runLengths.numberAverageB,
           sim: empirical.runLengths.numberAverageB,
           digits: 3,
         },
         {
-          label: 'n₂,w (B weight-avg)',
+          key: 'n2w',
+          label: `n₂,w (${nameB} weight-avg)`,
           theo: analytical.runLengths.weightAverageB,
           sim: empirical.runLengths.weightAverageB,
           digits: 3,
@@ -118,31 +141,51 @@ export function ComparisonTable({
       ],
     },
     {
+      key: 'transitions',
       heading: 'Run Number & Transitions',
       rows: [
         {
-          label: 'Harwood R (runs / 100 units)',
+          key: 'harwood',
+          label: (
+            <>
+              Harwood R (runs / 100 units)
+              <InfoTooltip
+                label="About Harwood run number R"
+                text="Average number of monomer sequence alternations per 100 units: R → 100 for alternating, R = 200 f₁(1 − f₁) for ideal random, and R → 0 for blocky copolymers."
+              />
+            </>
+          ),
           theo: analytical.harwoodRunNumber,
           sim: empirical.harwoodRunNumber,
           digits: 2,
         },
-        { label: 'P(A → A)', theo: analytical.transitions.pAA, sim: null },
-        { label: 'P(A → B)', theo: analytical.transitions.pAB, sim: null },
-        { label: 'P(B → B)', theo: analytical.transitions.pBB, sim: null },
-        { label: 'P(B → A)', theo: analytical.transitions.pBA, sim: null },
+        { key: 'pAA', label: 'P(A → A)', theo: analytical.transitions.pAA, sim: null },
+        { key: 'pAB', label: 'P(A → B)', theo: analytical.transitions.pAB, sim: null },
+        { key: 'pBB', label: 'P(B → B)', theo: analytical.transitions.pBB, sim: null },
+        { key: 'pBA', label: 'P(B → A)', theo: analytical.transitions.pBA, sim: null },
       ],
     },
   ];
 
   const microGroups = [
     {
-      heading: 'Diad Fractions (chain-normalized)',
+      key: 'diads',
+      heading: (
+        <>
+          Diad Fractions (chain-normalized)
+          <InfoTooltip
+            label="About diad fractions"
+            text="Adjacent monomer pair fractions (AA, AB/BA, BB) describing local bonding frequencies along the copolymer chain."
+          />
+        </>
+      ),
       rows: [
-        { label: 'AA', theo: analytical.diads.AA, sim: empirical.diads.AA },
-        { label: 'AB', theo: analytical.diads.AB, sim: empirical.diads.AB },
-        { label: 'BA', theo: analytical.diads.BA, sim: empirical.diads.BA },
-        { label: 'BB', theo: analytical.diads.BB, sim: empirical.diads.BB },
+        { key: 'AA', label: 'AA', theo: analytical.diads.AA, sim: empirical.diads.AA },
+        { key: 'AB', label: 'AB', theo: analytical.diads.AB, sim: empirical.diads.AB },
+        { key: 'BA', label: 'BA', theo: analytical.diads.BA, sim: empirical.diads.BA },
+        { key: 'BB', label: 'BB', theo: analytical.diads.BB, sim: empirical.diads.BB },
         {
+          key: 'hetero',
           label: 'AB + BA (hetero)',
           theo: analytical.diads.hetero,
           sim: empirical.diads.hetero,
@@ -150,19 +193,31 @@ export function ComparisonTable({
       ],
     },
     {
-      heading: 'A-Centered Triads (sum = 1)',
+      key: 'triadsA',
+      heading: (
+        <>
+          A-Centered Triads (sum = 1)
+          <InfoTooltip
+            label="About centered triads"
+            text="3-unit centered sequence fractions (A- and B-centered), directly comparable to sequence-sensitive 1H or 13C NMR peaks."
+          />
+        </>
+      ),
       rows: [
         {
+          key: 'AAA',
           label: 'AAA',
           theo: analytical.triads.centeredA?.AAA ?? null,
           sim: empirical.triads.centeredA?.AAA ?? null,
         },
         {
+          key: 'AAB_BAA',
           label: 'AAB + BAA',
           theo: analytical.triads.centeredA?.AAB_BAA ?? null,
           sim: empirical.triads.centeredA?.AAB_BAA ?? null,
         },
         {
+          key: 'BAB',
           label: 'BAB',
           theo: analytical.triads.centeredA?.BAB ?? null,
           sim: empirical.triads.centeredA?.BAB ?? null,
@@ -170,19 +225,23 @@ export function ComparisonTable({
       ],
     },
     {
+      key: 'triadsB',
       heading: 'B-Centered Triads (sum = 1)',
       rows: [
         {
+          key: 'BBB',
           label: 'BBB',
           theo: analytical.triads.centeredB?.BBB ?? null,
           sim: empirical.triads.centeredB?.BBB ?? null,
         },
         {
+          key: 'BBA_ABB',
           label: 'BBA + ABB',
           theo: analytical.triads.centeredB?.BBA_ABB ?? null,
           sim: empirical.triads.centeredB?.BBA_ABB ?? null,
         },
         {
+          key: 'ABA',
           label: 'ABA',
           theo: analytical.triads.centeredB?.ABA ?? null,
           sim: empirical.triads.centeredB?.ABA ?? null,
