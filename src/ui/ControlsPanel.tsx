@@ -137,6 +137,74 @@ export function ControlsPanel({
       </div>
 
       <div className="control-section">
+        <div className="custom-names-toggle-row">
+          <label className="toggle-label" htmlFor="toggle-custom-names">
+            <input
+              id="toggle-custom-names"
+              type="checkbox"
+              checked={monomerNames.enabled}
+              onChange={(e) =>
+                onMonomerNamesChange({
+                  ...monomerNames,
+                  enabled: e.target.checked,
+                })
+              }
+            />
+            <span>Custom names</span>
+          </label>
+          {monomerNames.enabled && (
+            <button
+              id="btn-reset-names"
+              type="button"
+              className="btn-link-reset"
+              onClick={onResetMonomerNames}
+            >
+              Reset names
+            </button>
+          )}
+        </div>
+
+        {monomerNames.enabled && (
+          <div className="custom-names-inputs">
+            <div className="custom-name-field">
+              <label htmlFor="input-name-a">Monomer A</label>
+              <input
+                id="input-name-a"
+                className="custom-name-input"
+                type="text"
+                maxLength={24}
+                value={monomerNames.nameA}
+                onChange={(e) =>
+                  onMonomerNamesChange({
+                    ...monomerNames,
+                    nameA: e.target.value,
+                    source: 'custom',
+                  })
+                }
+              />
+            </div>
+            <div className="custom-name-field">
+              <label htmlFor="input-name-b">Monomer B</label>
+              <input
+                id="input-name-b"
+                className="custom-name-input"
+                type="text"
+                maxLength={24}
+                value={monomerNames.nameB}
+                onChange={(e) =>
+                  onMonomerNamesChange({
+                    ...monomerNames,
+                    nameB: e.target.value,
+                    source: 'custom',
+                  })
+                }
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="control-section">
         <div className="section-label">
           <span>Constant-Feed Kinetics</span>
           <span className="monomer-legend" title={`A = ${displayNames.A}, B = ${displayNames.B}`}>
@@ -244,74 +312,6 @@ export function ControlsPanel({
               onChange={(e) => updateField('f1', parseFloat(e.target.value))}
             />
           </div>
-        </div>
-
-        <div className="custom-names-bar">
-          <div className="custom-names-toggle-row">
-            <label className="toggle-label" htmlFor="toggle-custom-names">
-              <input
-                id="toggle-custom-names"
-                type="checkbox"
-                checked={monomerNames.enabled}
-                onChange={(e) =>
-                  onMonomerNamesChange({
-                    ...monomerNames,
-                    enabled: e.target.checked,
-                  })
-                }
-              />
-              <span>Custom names</span>
-            </label>
-            {monomerNames.enabled && (
-              <button
-                id="btn-reset-names"
-                type="button"
-                className="btn-link-reset"
-                onClick={onResetMonomerNames}
-              >
-                Reset names
-              </button>
-            )}
-          </div>
-
-          {monomerNames.enabled && (
-            <div className="custom-names-inputs">
-              <div className="custom-name-field">
-                <label htmlFor="input-name-a">Monomer A</label>
-                <input
-                  id="input-name-a"
-                  className="custom-name-input"
-                  type="text"
-                  maxLength={24}
-                  value={monomerNames.nameA}
-                  onChange={(e) =>
-                    onMonomerNamesChange({
-                      ...monomerNames,
-                      nameA: e.target.value,
-                      source: 'custom',
-                    })
-                  }
-                />
-              </div>
-              <div className="custom-name-field">
-                <label htmlFor="input-name-b">Monomer B</label>
-                <input
-                  id="input-name-b"
-                  className="custom-name-input"
-                  type="text"
-                  maxLength={24}
-                  value={monomerNames.nameB}
-                  onChange={(e) =>
-                    onMonomerNamesChange({
-                      ...monomerNames,
-                      nameB: e.target.value,
-                      source: 'custom',
-                    })
-                  }
-                />
-              </div>
-            </div>
-          )}
         </div>
 
         {errorMessage && (

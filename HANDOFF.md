@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**V1 (`v1.1.0`) — Complete and released on `main` (header/footer branding & profile links, `public/og-image.png` social metadata, `src/ui/presets.ts`, custom monomer names, 1-indexed strips with `A/B` letters & magnified loupe, 2× PNG exports, and `src/ui/InfoTooltip.tsx`).**
+**V1 (`v1.1.1`) — Complete and released on `main` (KPI `InfoTooltip`s, header GitHub/LinkedIn links, darker `#0f172a` author ink in light mode, Custom names moved above Constant-Feed Kinetics, and 3-decimal standardization across all stats/microstructure tables).**
 
 - Phase 1 foundation merged on `main` (`ad2c30d`).
 - Phase 2 V1 pure-TypeScript simulation engine (`feat/engine-v1`, `3c6d900`) merged into `origin/main` (`6c07e56`).
