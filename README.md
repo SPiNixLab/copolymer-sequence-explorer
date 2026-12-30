@@ -4,7 +4,7 @@
 
 Interactive binary copolymerization sequence-distribution visualizer built with React, TypeScript, Vite, and Chart.js.
 
-- **V1 (constant-feed terminal model):** Interactive controls for reactivity ratios ($r_1, r_2$), constant feed mole fraction ($f_1$), chain length (`DP`), ensemble size, and Mulberry32 PRNG seed; quick presets (Styrene / MMA, Ideal Random, Alternating, Blocky); interactive color-coded copolymer chain strips (flex blocks for `DP <= 180`, run-batched Canvas for longer chains); Mayo–Lewis curve, chain composition histogram, and sequence run-length distribution plots; Theoretical vs. Simulated comparison tables (composition, mean/weight-average run lengths, Harwood $R$, diads, triads); deterministic CSV export; and collapsible assumptions/limitations panel.
+- **V1 (`v1.1.0`, constant-feed terminal model):** Interactive controls for reactivity ratios ($r_1, r_2$), constant feed mole fraction ($f_1$), chain length (`DP`), ensemble size, and Mulberry32 PRNG seed; quick presets (Styrene / MMA, Ideal Random, Alternating, Blocky) plus literature presets dropdown (Styrene / Maleic Anhydride, SAN, MMA / n-BA) and optional custom monomer names; interactive 1-indexed copolymer chain strips (`5 / 10 / 20`, optional `A/B` letters, magnified triad/run loupe); Mayo–Lewis curve, chain composition histogram, and sequence run-length distribution plots; Theoretical vs. Simulated comparison tables with scientific tooltips; deterministic CSV export and one-click 2× PNG exports for every chart and chain strip.
 - **V2 (roadmap):** Batch and semi-batch composition drift (Skeist / Meyer–Lowry ODE integration with programmable feed additions).
 
 ## Live Demo

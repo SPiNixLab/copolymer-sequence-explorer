@@ -1,28 +1,99 @@
 import { describe, expect, it } from 'vitest';
+import { validateKineticParams } from '../engine';
 import {
-  PRESETS,
+  ALL_PRESETS,
+  EXTENDED_PRESETS,
+  PRIMARY_PRESETS,
+  resetMonomerNames,
+  resolveNamesForPreset,
+  type MonomerNamesState,
+} from './presets';
+import {
   classifyRegime,
   computeChainCompositionHistogram,
+  formatChainLabel,
   formatDelta,
   formatMetric,
+  getLoupeWindow,
   getMonomerContext,
 } from './utils';
 
-describe('UI utility helpers', () => {
-  it('defines all four expected presets with valid non-stalled domains', () => {
-    const labels = PRESETS.map((p) => p.label);
-    expect(labels).toEqual([
+describe('presets & engine domain validity', () => {
+  it('defines 4 primary and 3 extended literature presets, all valid under engine rules', () => {
+    expect(PRIMARY_PRESETS.map((p) => p.label)).toEqual([
       'Styrene / MMA',
       'Ideal Random',
       'Alternating',
       'Blocky',
     ]);
-    for (const p of PRESETS) {
-      expect(p.r1).toBeGreaterThanOrEqual(0);
-      expect(p.r2).toBeGreaterThanOrEqual(0);
-      expect(p.f1).toBeGreaterThan(0);
-      expect(p.f1).toBeLessThan(1);
+    expect(EXTENDED_PRESETS.map((p) => p.label)).toEqual([
+      'Styrene / Maleic Anhydride',
+      'Styrene / Acrylonitrile (SAN)',
+      'MMA / n-Butyl Acrylate',
+    ]);
+
+    for (const preset of ALL_PRESETS) {
+      expect(() =>
+        validateKineticParams({
+          r1: preset.r1,
+          r2: preset.r2,
+          f1: preset.f1,
+        }),
+      ).not.toThrow();
     }
+  });
+
+  it('respects namesSource lock/reset rules when switching presets', () => {
+    const sma = PRIMARY_PRESETS[0];
+    const san = EXTENDED_PRESETS[1];
+    const ideal = PRIMARY_PRESETS[1];
+
+    const presetState: MonomerNamesState = {
+      enabled: true,
+      nameA: 'Styrene',
+      nameB: 'MMA',
+      source: 'preset',
+    };
+
+    // Chemical preset updates names when source === 'preset'
+    const afterSan = resolveNamesForPreset(presetState, san);
+    expect(afterSan.nameA).toBe('Styrene');
+    expect(afterSan.nameB).toBe('Acrylonitrile');
+
+    // Generic preset NEVER overwrites names
+    const afterIdeal = resolveNamesForPreset(afterSan, ideal);
+    expect(afterIdeal.nameA).toBe('Styrene');
+    expect(afterIdeal.nameB).toBe('Acrylonitrile');
+
+    // Custom names are locked against chemical presets
+    const customState: MonomerNamesState = {
+      enabled: true,
+      nameA: 'Monomer X',
+      nameB: 'Monomer Y',
+      source: 'custom',
+    };
+    expect(resolveNamesForPreset(customState, sma)).toEqual(customState);
+
+    // Reset restores active preset names (or A/B for generic)
+    expect(resetMonomerNames(true, sma)).toEqual({
+      enabled: true,
+      nameA: 'Styrene',
+      nameB: 'MMA',
+      source: 'preset',
+    });
+    expect(resetMonomerNames(true, ideal)).toEqual({
+      enabled: true,
+      nameA: 'A',
+      nameB: 'B',
+      source: 'preset',
+    });
+  });
+});
+
+describe('UI utility helpers', () => {
+  it('formats 1-based chain labels', () => {
+    expect(formatChainLabel(0)).toBe('Chain 1');
+    expect(formatChainLabel(9)).toBe('Chain 10');
   });
 
   it('classifies kinetic regimes clearly', () => {
@@ -68,6 +139,24 @@ describe('UI utility helpers', () => {
       runEnd: 3,
     });
     expect(getMonomerContext(seq, 4)).toBeNull();
+  });
+
+  it('builds magnified loupe windows cleanly at chain ends and interior', () => {
+    const seq = ['A', 'A', 'A', 'B', 'B', 'A', 'B', 'B'] as const;
+
+    const startLoupe = getLoupeWindow(seq, 0, 3);
+    expect(startLoupe?.windowStartPos).toBe(1);
+    expect(startLoupe?.windowEndPos).toBe(4);
+    expect(startLoupe?.units.map((u) => u.isActive)).toEqual([true, false, false, false]);
+    expect(startLoupe?.units.map((u) => u.isInTriad)).toEqual([true, true, false, false]);
+    expect(startLoupe?.units.map((u) => u.isInRun)).toEqual([true, true, true, false]);
+
+    const endLoupe = getLoupeWindow(seq, 7, 3);
+    expect(endLoupe?.windowStartPos).toBe(5);
+    expect(endLoupe?.windowEndPos).toBe(8);
+    expect(endLoupe?.units.map((u) => u.isActive)).toEqual([false, false, false, true]);
+    expect(endLoupe?.units.map((u) => u.isInTriad)).toEqual([false, false, true, true]);
+    expect(endLoupe?.units.map((u) => u.isInRun)).toEqual([false, false, true, true]);
   });
 
   it('formats metrics and signed deltas cleanly', () => {

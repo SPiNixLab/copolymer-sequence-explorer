@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**V1 (`v1.0.2`) — Complete and released on `main` (canonical Agy-1 `src/ui/`, `src/components/` removed, 5/10/20 strips, Copolymer Sequence Visualizer branding by Shantanu P. Nikam, PhD.).**
+**V1 (`v1.1.0`) — Complete and released on `main` (header/footer branding & profile links, `public/og-image.png` social metadata, `src/ui/presets.ts`, custom monomer names, 1-indexed strips with `A/B` letters & magnified loupe, 2× PNG exports, and `src/ui/InfoTooltip.tsx`).**
 
 - Phase 1 foundation merged on `main` (`ad2c30d`).
 - Phase 2 V1 pure-TypeScript simulation engine (`feat/engine-v1`, `3c6d900`) merged into `origin/main` (`6c07e56`).

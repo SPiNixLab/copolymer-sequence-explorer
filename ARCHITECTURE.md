@@ -5,7 +5,7 @@
 The application enforces a strict one-way dependency boundary: React UI imports from `src/engine/`, never the reverse.
 
 ```text
-src/App.tsx, src/components/* (Phase 3+)
+src/App.tsx, src/ui/* (Phase 3+)
         │
         ▼  (read-only pure TS API)
 src/engine/index.ts

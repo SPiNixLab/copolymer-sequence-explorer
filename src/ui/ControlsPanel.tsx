@@ -1,30 +1,66 @@
-import { classifyRegime, clampNumber, PRESETS, type Preset } from './utils';
+import { useEffect, useRef, useState } from 'react';
 import type { ConstantFeedParams } from '../engine';
+import { InfoTooltip } from './InfoTooltip';
+import {
+  EXTENDED_PRESETS,
+  PRIMARY_PRESETS,
+  findMatchingPreset,
+  getDisplayMonomerNames,
+  type MonomerNamesState,
+  type Preset,
+} from './presets';
+import { classifyRegime, clampNumber } from './utils';
 
 interface ControlsPanelProps {
   params: ConstantFeedParams;
+  monomerNames: MonomerNamesState;
   errorMessage: string | null;
   onChange: (next: ConstantFeedParams) => void;
   onApplyPreset: (preset: Preset) => void;
   onRandomizeSeed: () => void;
+  onMonomerNamesChange: (next: MonomerNamesState) => void;
+  onResetMonomerNames: () => void;
 }
 
 export function ControlsPanel({
   params,
+  monomerNames,
   errorMessage,
   onChange,
   onApplyPreset,
   onRandomizeSeed,
+  onMonomerNamesChange,
+  onResetMonomerNames,
 }: ControlsPanelProps) {
-  const activePresetId =
-    PRESETS.find(
-      (p) =>
-        Math.abs(p.r1 - params.r1) < 1e-9 &&
-        Math.abs(p.r2 - params.r2) < 1e-9 &&
-        Math.abs(p.f1 - params.f1) < 1e-9,
-    )?.id ?? null;
+  const [moreOpen, setMoreOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
 
+  const activePreset = findMatchingPreset(params.r1, params.r2, params.f1);
+  const activePresetId = activePreset?.id ?? null;
   const regime = classifyRegime(params.r1, params.r2);
+  const displayNames = getDisplayMonomerNames(monomerNames);
+
+  useEffect(() => {
+    if (!moreOpen) {
+      return;
+    }
+    const onPointerDown = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setMoreOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMoreOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [moreOpen]);
 
   const updateField = <K extends keyof ConstantFeedParams>(
     key: K,
@@ -41,7 +77,7 @@ export function ControlsPanel({
           <span className="regime-tag">{regime}</span>
         </div>
         <div className="preset-grid">
-          {PRESETS.map((preset) => (
+          {PRIMARY_PRESETS.map((preset) => (
             <button
               key={preset.id}
               id={`preset-${preset.id}`}
@@ -57,17 +93,60 @@ export function ControlsPanel({
             </button>
           ))}
         </div>
+
+        <div className="preset-dropdown-wrap" ref={dropdownRef}>
+          <button
+            id="btn-more-presets"
+            type="button"
+            className="btn preset-more-btn"
+            aria-expanded={moreOpen}
+            aria-haspopup="menu"
+            onClick={() => setMoreOpen((prev) => !prev)}
+          >
+            <span>More presets</span>
+            <span aria-hidden="true">{moreOpen ? '▴' : '▾'}</span>
+          </button>
+
+          {moreOpen && (
+            <div className="preset-menu" role="menu" aria-label="Literature polymer presets">
+              {EXTENDED_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  id={`preset-${preset.id}`}
+                  type="button"
+                  role="menuitem"
+                  className={`preset-menu-item${activePresetId === preset.id ? ' is-active' : ''}`}
+                  title={preset.description}
+                  onClick={() => {
+                    onApplyPreset(preset);
+                    setMoreOpen(false);
+                  }}
+                >
+                  <span className="preset-name">{preset.label}</span>
+                  <span className="preset-meta">
+                    r₁={preset.r1} r₂={preset.r2} f₁={preset.f1}
+                  </span>
+                </button>
+              ))}
+              <div className="preset-menu-note">
+                Approximate textbook values; verify exact temp/solvent in literature.
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="control-section">
         <div className="section-label">
           <span>Constant-Feed Kinetics</span>
-          <span className="monomer-legend">
+          <span className="monomer-legend" title={`A = ${displayNames.A}, B = ${displayNames.B}`}>
             <span className="legend-item">
-              <span className="legend-swatch legend-swatch--a" />A
+              <span className="legend-swatch legend-swatch--a" />
+              {monomerNames.enabled ? `A=${displayNames.A}` : 'A'}
             </span>
             <span className="legend-item">
-              <span className="legend-swatch legend-swatch--b" />B
+              <span className="legend-swatch legend-swatch--b" />
+              {monomerNames.enabled ? `B=${displayNames.B}` : 'B'}
             </span>
           </span>
         </div>
@@ -167,9 +246,83 @@ export function ControlsPanel({
           </div>
         </div>
 
+        <div className="custom-names-bar">
+          <div className="custom-names-toggle-row">
+            <label className="toggle-label" htmlFor="toggle-custom-names">
+              <input
+                id="toggle-custom-names"
+                type="checkbox"
+                checked={monomerNames.enabled}
+                onChange={(e) =>
+                  onMonomerNamesChange({
+                    ...monomerNames,
+                    enabled: e.target.checked,
+                  })
+                }
+              />
+              <span>Custom names</span>
+            </label>
+            {monomerNames.enabled && (
+              <button
+                id="btn-reset-names"
+                type="button"
+                className="btn-link-reset"
+                onClick={onResetMonomerNames}
+              >
+                Reset names
+              </button>
+            )}
+          </div>
+
+          {monomerNames.enabled && (
+            <div className="custom-names-inputs">
+              <div className="custom-name-field">
+                <label htmlFor="input-name-a">Monomer A</label>
+                <input
+                  id="input-name-a"
+                  className="custom-name-input"
+                  type="text"
+                  maxLength={24}
+                  value={monomerNames.nameA}
+                  onChange={(e) =>
+                    onMonomerNamesChange({
+                      ...monomerNames,
+                      nameA: e.target.value,
+                      source: 'custom',
+                    })
+                  }
+                />
+              </div>
+              <div className="custom-name-field">
+                <label htmlFor="input-name-b">Monomer B</label>
+                <input
+                  id="input-name-b"
+                  className="custom-name-input"
+                  type="text"
+                  maxLength={24}
+                  value={monomerNames.nameB}
+                  onChange={(e) =>
+                    onMonomerNamesChange({
+                      ...monomerNames,
+                      nameB: e.target.value,
+                      source: 'custom',
+                    })
+                  }
+                />
+              </div>
+            </div>
+          )}
+        </div>
+
         {errorMessage && (
           <div className="stall-alert" role="alert" style={{ marginTop: '0.85rem' }}>
-            <strong>Simulation paused</strong>
+            <strong>
+              Simulation paused
+              <InfoTooltip
+                label="About kinetic stalls"
+                text="In the terminal model, r₁ = 0 with pure A feed (f₁ = 1) or r₂ = 0 with pure B feed (f₁ = 0) prevents homopropagation, so chains cannot grow."
+              />
+            </strong>
             {errorMessage}
           </div>
         )}
