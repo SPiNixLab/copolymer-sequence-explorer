@@ -170,7 +170,9 @@ export function App() {
                   </a>
                 </span>
                 <span className="brand-subtitle">
-                  Constant-feed terminal model · Mayo–Lewis &amp; first-order Markov
+                  <span className="brand-subtitle-part">Constant-feed terminal model</span>
+                  <span className="brand-subtitle-sep" aria-hidden="true"> · </span>
+                  <span className="brand-subtitle-part">Mayo–Lewis &amp; first-order Markov</span>
                 </span>
               </div>
             </div>

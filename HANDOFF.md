@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**V1 (`v1.1.2`) — Complete and released on `main` (mobile-only header/link/table-container layout polish, shortened mobile GitHub label, and all-viewport public-data disclaimer box below Model Assumptions).**
+**V1 (`v1.1.3`) — Complete and released on `main` (mobile header row reorganization, 3 chart `InfoTooltip`s, and portaled viewport-clamped `InfoTooltip` fixing table/card clipping).**
 
 - Phase 1 foundation merged on `main` (`ad2c30d`).
 - Phase 2 V1 pure-TypeScript simulation engine (`feat/engine-v1`, `3c6d900`) merged into `origin/main` (`6c07e56`).

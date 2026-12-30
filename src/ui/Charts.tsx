@@ -18,6 +18,7 @@ import {
   sampleMayoLewisCurve,
   type SimulationResult,
 } from '../engine';
+import { InfoTooltip } from './InfoTooltip';
 import { computeChainCompositionHistogram, exportChartPng } from './utils';
 
 Chart.register(
@@ -260,7 +261,13 @@ function MayoLewisChart({ result, theme }: ChartsProps) {
     <article className="card">
       <div className="card-header">
         <div>
-          <h2 className="card-title">Mayo–Lewis Composition</h2>
+          <h2 className="card-title">
+            Mayo–Lewis Composition
+            <InfoTooltip
+              label="About Mayo–Lewis composition"
+              text="Plots instantaneous copolymer composition F₁ versus feed mole fraction f₁ for the constant-feed terminal model. Shows the F₁ = f₁ diagonal, any azeotropic crossover (when both r₁, r₂ < 1 or both > 1), and the current operating point."
+            />
+          </h2>
           <p className="card-subtitle">
             {result.azeotrope.type === 'point'
               ? `Azeotrope at f₁ = ${result.azeotrope.f1.toFixed(3)}`
@@ -413,7 +420,13 @@ function CompositionHistogramChart({ result, theme }: ChartsProps) {
     <article className="card">
       <div className="card-header">
         <div>
-          <h2 className="card-title">Chain Composition Histogram</h2>
+          <h2 className="card-title">
+            Chain Composition Histogram
+            <InfoTooltip
+              label="About chain composition histogram"
+              text="Shows how the individual monomer A fraction (F₁) varies across the simulated ensemble of chains of length DP, illustrating finite-chain sampling spread around the theoretical Mayo–Lewis average."
+            />
+          </h2>
           <p className="card-subtitle">
             Theo {result.analytical.F1.toFixed(3)} · Sim {result.empirical.F1.toFixed(3)}
           </p>
@@ -592,7 +605,13 @@ function RunLengthChart({ result, theme, nameA, nameB }: ChartsProps) {
     <article className="card">
       <div className="card-header">
         <div>
-          <h2 className="card-title">Run-Length Distribution</h2>
+          <h2 className="card-title">
+            Run-Length Distribution
+            <InfoTooltip
+              label="About run-length distribution"
+              text="Shows the frequency of contiguous monomer run lengths across the simulated chains compared against the analytical first-order Markov geometric decay curves (larger Pᵢᵢ values produce longer runs and heavier tails)."
+            />
+          </h2>
           <p className="card-subtitle">
             {plotData.pCross === 0
               ? 'Infinite homopolymer limit (no terminating runs)'

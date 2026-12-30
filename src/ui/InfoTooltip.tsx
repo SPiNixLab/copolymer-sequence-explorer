@@ -1,30 +1,54 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 interface InfoTooltipProps {
   label: string;
   text: string;
 }
 
+interface PopoverCoords {
+  top: number;
+  left: number;
+}
+
 export function InfoTooltip({ label, text }: InfoTooltipProps) {
   const [open, setOpen] = useState(false);
-  const [align, setAlign] = useState<'center' | 'left' | 'right'>('center');
+  const [coords, setCoords] = useState<PopoverCoords | null>(null);
   const wrapRef = useRef<HTMLSpanElement | null>(null);
+  const popoverRef = useRef<HTMLSpanElement | null>(null);
   const tooltipId = useId();
 
-  useEffect(() => {
-    if (!open || !wrapRef.current) {
+  const updatePosition = useCallback(() => {
+    if (!wrapRef.current || typeof window === 'undefined') {
       return;
     }
     const rect = wrapRef.current.getBoundingClientRect();
-    const vw = window.innerWidth;
-    if (rect.left < 140) {
-      setAlign('left');
-    } else if (vw - rect.right < 140) {
-      setAlign('right');
-    } else {
-      setAlign('center');
+    const popRect = popoverRef.current?.getBoundingClientRect();
+    const popWidth = popRect?.width ?? Math.min(260, window.innerWidth - 24);
+    const popHeight = popRect?.height ?? 96;
+    const margin = 12;
+    const gap = 8;
+
+    const spaceAbove = rect.top;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const placeAbove = spaceAbove >= popHeight + gap + margin || spaceAbove > spaceBelow;
+
+    let top = placeAbove ? rect.top - popHeight - gap : rect.bottom + gap;
+    top = Math.max(margin, Math.min(top, window.innerHeight - popHeight - margin));
+
+    let left = rect.left + rect.width / 2 - popWidth / 2;
+    left = Math.max(margin, Math.min(left, window.innerWidth - popWidth - margin));
+
+    setCoords({ top, left });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setCoords(null);
+      return;
     }
-  }, [open]);
+    updatePosition();
+  }, [open, updatePosition]);
 
   useEffect(() => {
     if (!open) {
@@ -36,17 +60,48 @@ export function InfoTooltip({ label, text }: InfoTooltipProps) {
       }
     };
     const onPointerDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        !wrapRef.current?.contains(target) &&
+        !popoverRef.current?.contains(target)
+      ) {
         setOpen(false);
       }
     };
+    const onViewportChange = () => {
+      updatePosition();
+    };
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('resize', onViewportChange, { passive: true });
+    window.addEventListener('scroll', onViewportChange, { capture: true, passive: true });
     return () => {
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('resize', onViewportChange);
+      window.removeEventListener('scroll', onViewportChange, { capture: true });
     };
-  }, [open]);
+  }, [open, updatePosition]);
+
+  const popover =
+    open && typeof document !== 'undefined'
+      ? createPortal(
+          <span
+            ref={popoverRef}
+            id={tooltipId}
+            role="tooltip"
+            className="info-tooltip-popover"
+            style={
+              coords
+                ? { top: `${coords.top}px`, left: `${coords.left}px`, visibility: 'visible' }
+                : { top: '-9999px', left: '-9999px', visibility: 'hidden' }
+            }
+          >
+            {text}
+          </span>,
+          document.body,
+        )
+      : null;
 
   return (
     <span
@@ -64,22 +119,15 @@ export function InfoTooltip({ label, text }: InfoTooltipProps) {
         onClick={() => setOpen((prev) => !prev)}
         onFocus={() => setOpen(true)}
         onBlur={(e) => {
-          if (!wrapRef.current?.contains(e.relatedTarget as Node)) {
+          const next = e.relatedTarget as Node | null;
+          if (!wrapRef.current?.contains(next) && !popoverRef.current?.contains(next)) {
             setOpen(false);
           }
         }}
       >
         ?
       </button>
-      {open && (
-        <span
-          id={tooltipId}
-          role="tooltip"
-          className={`info-tooltip-popover info-tooltip-popover--${align}`}
-        >
-          {text}
-        </span>
-      )}
+      {popover}
     </span>
   );
 }
