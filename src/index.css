@@ -969,24 +969,34 @@ select {
   .brand-author-line {
     grid-column: 1 / -1;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.35rem;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    column-gap: 0.45rem;
+    row-gap: 0.3rem;
     margin-top: 0;
     min-width: 0;
   }
 
   .brand-author-badge {
     white-space: nowrap;
-    font-size: clamp(0.68rem, 3.1vw, 0.74rem);
+    font-size: clamp(0.64rem, 2.8vw, 0.72rem);
+    padding: 0.08rem 0.42rem;
     max-width: 100%;
   }
 
   .header-profile-links {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.25rem;
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: nowrap;
+  }
+
+  .header-profile-links .footer-link {
+    font-size: clamp(0.68rem, 2.9vw, 0.76rem);
+    white-space: nowrap;
   }
 
   .header-profile-links .footer-link--linkedin {
@@ -998,6 +1008,23 @@ select {
   }
 
   .github-handle-suffix {
+    display: none;
+  }
+
+  .brand-subtitle {
+    flex-basis: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    margin-left: 0;
+    padding-left: 0;
+    gap: 0.05rem;
+    font-size: 0.72rem;
+    line-height: 1.35;
+  }
+
+  .brand-subtitle-sep {
     display: none;
   }
 
@@ -1025,7 +1052,7 @@ select {
     min-width: 0;
     box-sizing: border-box;
     margin: 0;
-    overflow: hidden;
+    overflow: visible;
   }
 
   .stats-tables-grid .card-header {
@@ -1408,10 +1435,10 @@ select {
 }
 
 .info-tooltip-popover {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  z-index: 50;
-  width: 240px;
+  position: fixed;
+  z-index: 1200;
+  width: 260px;
+  max-width: min(290px, calc(100vw - 24px));
   padding: 0.5rem 0.65rem;
   border-radius: var(--radius-sm);
   background: var(--surface-elevated);
@@ -1424,17 +1451,5 @@ select {
   text-transform: none;
   letter-spacing: 0;
   text-align: left;
-}
-
-.info-tooltip-popover--center {
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.info-tooltip-popover--left {
-  left: 0;
-}
-
-.info-tooltip-popover--right {
-  right: 0;
+  pointer-events: auto;
 }
