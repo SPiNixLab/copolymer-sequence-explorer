@@ -67,13 +67,12 @@ function FragmentRows({
         <td colSpan={4}>{group.heading}</td>
       </tr>
       {group.rows.map((row) => {
-        const d = row.digits ?? 4;
         return (
           <tr key={`${group.key}-${row.key}`}>
             <td>{row.label}</td>
-            <td className="num">{formatMetric(row.theo, d)}</td>
-            <td className="num">{formatMetric(row.sim, d)}</td>
-            <td className="num delta-muted">{formatDelta(row.sim, row.theo, d)}</td>
+            <td className="num">{formatMetric(row.theo, 3)}</td>
+            <td className="num">{formatMetric(row.sim, 3)}</td>
+            <td className="num delta-muted">{formatDelta(row.sim, row.theo, 3)}</td>
           </tr>
         );
       })}

@@ -949,13 +949,36 @@ select {
 .brand-author-badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.08rem 0.45rem;
+  padding: 0.1rem 0.5rem;
   border-radius: 999px;
-  background: var(--monomer-a-soft);
-  color: var(--monomer-a);
+  background: #e2e8f0;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
   font-weight: 600;
   font-size: 0.72rem;
   letter-spacing: 0.01em;
+}
+
+[data-theme='dark'] .brand-author-badge {
+  background: rgba(59, 158, 216, 0.22);
+  border-color: rgba(59, 158, 216, 0.38);
+  color: #f8fafc;
+}
+
+.header-profile-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.footer-author {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+[data-theme='dark'] .footer-author {
+  color: #edf2f7;
 }
 
 .footer-links {

@@ -159,11 +159,17 @@ describe('UI utility helpers', () => {
     expect(endLoupe?.units.map((u) => u.isInRun)).toEqual([false, false, true, true]);
   });
 
-  it('formats metrics and signed deltas cleanly', () => {
-    expect(formatMetric(null)).toBe('—');
-    expect(formatMetric(Infinity)).toBe('∞');
-    expect(formatDelta(0.5123, 0.5, 4)).toBe('+0.0123');
-    expect(formatDelta(0.49999, 0.5, 4)).toBe('0.0000');
-    expect(formatDelta(Infinity, Infinity, 4)).toBe('—');
+  it('formats metrics and signed deltas cleanly to 3 decimals with trailing zeros', () => {
+    expect(formatMetric(null, 3)).toBe('—');
+    expect(formatMetric(Infinity, 3)).toBe('∞');
+    expect(formatMetric(0, 3)).toBe('0.000');
+    expect(formatMetric(0.5, 3)).toBe('0.500');
+    expect(formatMetric(1, 3)).toBe('1.000');
+    expect(formatMetric(100, 3)).toBe('100.000');
+    expect(formatDelta(0.502, 0.5, 3)).toBe('+0.002');
+    expect(formatDelta(0.498, 0.5, 3)).toBe('-0.002');
+    expect(formatDelta(0.4999, 0.5, 3)).toBe('0.000');
+    expect(formatDelta(Infinity, Infinity, 3)).toBe('—');
+    expect(formatDelta(null, 0.5, 3)).toBe('—');
   });
 });
