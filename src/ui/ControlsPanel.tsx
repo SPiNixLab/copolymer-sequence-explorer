@@ -413,6 +413,10 @@ export function ControlsPanel({
             <div className="param-header">
               <label className="param-label" htmlFor="input-seed">
                 PRNG Seed <span className="param-unit">(uint32)</span>
+                <InfoTooltip
+                  label="About PRNG seed"
+                  text="Uses the deterministic Mulberry32 PRNG instead of Math.random(), turning the seed into a repeatable stream in [0, 1) so the same seed always reproduces identical chains and CSV exports. uint32 means an unsigned 32-bit integer from 0 to 4,294,967,295 (2³² − 1)."
+                />
               </label>
               <div className="param-number-wrap">
                 <input
