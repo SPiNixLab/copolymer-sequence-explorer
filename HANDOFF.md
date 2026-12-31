@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**V1 (`v1.1.5`) — Complete and released on `main` (mobile 3-row header fix replacing `display: contents` grid with clean flex layout and positioned header actions).**
+**V1 (`v1.1.6`) — Complete and released on `main` (left-aligned mobile header rows 2 & 3 flush with logo edge, improved line spacing, and non-overlapping clearance).**
 
 - Phase 1 foundation merged on `main` (`ad2c30d`).
 - Phase 2 V1 pure-TypeScript simulation engine (`feat/engine-v1`, `3c6d900`) merged into `origin/main` (`6c07e56`).
