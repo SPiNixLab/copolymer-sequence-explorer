@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**V1 (`v1.1.3`) — Complete and released on `main` (mobile header row reorganization, 3 chart `InfoTooltip`s, and portaled viewport-clamped `InfoTooltip` fixing table/card clipping).**
+**V1 (`v1.1.4`) — Complete and released on `main` (footer GitHub label cleanup, mobile header 3-row realignment with right-aligned links and side-by-side Export CSV + theme toggle, and PRNG Seed `InfoTooltip`).**
 
 - Phase 1 foundation merged on `main` (`ad2c30d`).
 - Phase 2 V1 pure-TypeScript simulation engine (`feat/engine-v1`, `3c6d900`) merged into `origin/main` (`6c07e56`).

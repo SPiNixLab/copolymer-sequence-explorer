@@ -935,21 +935,16 @@ select {
 @media (max-width: 680px) {
   .app-header-inner {
     padding: 0.65rem 0.85rem;
-    gap: 0.65rem;
-    align-items: flex-start;
-  }
-
-  .brand {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    column-gap: 0.6rem;
+    column-gap: 0.55rem;
     row-gap: 0.35rem;
-    min-width: 0;
-    flex: 1 1 auto;
   }
 
-  .brand > div:not(.brand-mark) {
+  .brand,
+  .brand > div:not(.brand-mark),
+  .brand-author-line {
     display: contents;
   }
 
@@ -959,43 +954,38 @@ select {
   }
 
   .brand-title {
-    grid-column: 2;
+    grid-column: 2 / -1;
     grid-row: 1;
     font-size: clamp(0.95rem, 4.2vw, 1.125rem);
     line-height: 1.2;
     min-width: 0;
   }
 
-  .brand-author-line {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-start;
-    column-gap: 0.45rem;
-    row-gap: 0.3rem;
-    margin-top: 0;
-    min-width: 0;
-  }
-
   .brand-author-badge {
+    grid-column: 1 / 3;
+    grid-row: 2;
+    justify-self: start;
     white-space: nowrap;
-    font-size: clamp(0.64rem, 2.8vw, 0.72rem);
-    padding: 0.08rem 0.42rem;
+    font-size: clamp(0.62rem, 2.7vw, 0.72rem);
+    padding: 0.08rem 0.4rem;
     max-width: 100%;
   }
 
   .header-profile-links {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
+    margin-left: auto;
     display: inline-flex;
     flex-direction: row;
     align-items: center;
+    justify-content: flex-end;
     gap: 0.45rem;
     flex-wrap: nowrap;
   }
 
   .header-profile-links .footer-link {
-    font-size: clamp(0.68rem, 2.9vw, 0.76rem);
+    font-size: clamp(0.66rem, 2.8vw, 0.75rem);
     white-space: nowrap;
   }
 
@@ -1012,7 +1002,10 @@ select {
   }
 
   .brand-subtitle {
-    flex-basis: 100%;
+    grid-column: 1 / 3;
+    grid-row: 3;
+    justify-self: start;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -1020,12 +1013,33 @@ select {
     margin-left: 0;
     padding-left: 0;
     gap: 0.05rem;
-    font-size: 0.72rem;
-    line-height: 1.35;
+    font-size: 0.7rem;
+    line-height: 1.3;
   }
 
   .brand-subtitle-sep {
     display: none;
+  }
+
+  .header-actions {
+    grid-column: 3;
+    grid-row: 3;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .header-actions .btn {
+    height: 1.85rem;
+    padding: 0 0.55rem;
+    font-size: 0.74rem;
+  }
+
+  .header-actions .btn-icon {
+    width: 1.85rem;
+    padding: 0;
   }
 
   .charts-grid {
